@@ -11,6 +11,8 @@ services:
       CATALOG_TIMEOUT: 2s
       CACHE_TTL: 5m
       CACHE_TIMEOUT: 100ms
+      KAFKA_BROKERS: kafka:9092
+      OUTBOX_INTERVAL: 1s
       OTEL_SERVICE_NAME: insurance-quote-service
       OTEL_EXPORTER_OTLP_ENDPOINT: http://observability:4318
       OTEL_METRIC_EXPORT_INTERVAL: "5000" # em ms; o padrão de 60s é lento para demonstração
@@ -18,6 +20,7 @@ services:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
       catalog: { condition: service_started }
+      kafka-topics: { condition: service_completed_successfully }
       observability: { condition: service_started }
 
   postgres:
@@ -49,6 +52,49 @@ services:
       timeout: 3s
       retries: 20
 
+  kafka:
+    image: apache/kafka:4.1.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    volumes: ["kafka-data:/var/lib/kafka/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+  # Cria os tópicos e termina; a API só sobe depois.
+  kafka-topics:
+    image: apache/kafka:4.1.0
+    command:
+      - sh
+      - -ec
+      - |
+        for topic in insurance-quote-received insurance-policy-created; do
+          /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists \
+            --topic "$$topic" --partitions 3 --replication-factor 1
+        done
+    depends_on:
+      kafka: { condition: service_healthy }
+
+  kafka-ui:
+    image: ghcr.io/kafbat/kafka-ui:v1.3.0
+    ports: ["8082:8080"]
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+    depends_on:
+      kafka: { condition: service_healthy }
+
   # Mock do serviço de catálogo.
   catalog:
     image: wiremock/wiremock:3.13.1
@@ -66,4 +112,5 @@ services:
       - ./observability/quotes.json:/dashboards/quotes.json:ro
 
 volumes:
+  kafka-data:
   postgres-data:

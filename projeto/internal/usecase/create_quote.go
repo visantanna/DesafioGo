@@ -96,6 +96,7 @@ func (uc *CreateQuote) findProductAndOffer(ctx context.Context, productID, offer
 
 func (in CreateQuoteInput) toQuote() domain.Quote {
 	return domain.Quote{
+		Status:                    domain.QuoteStatusPending,
 		ProductID:                 in.ProductID,
 		OfferID:                   in.OfferID,
 		Category:                  in.Category,

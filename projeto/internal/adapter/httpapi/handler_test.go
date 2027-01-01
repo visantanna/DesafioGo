@@ -46,7 +46,7 @@ type fakeQuotes struct {
 func (f *fakeQuotes) Create(_ context.Context, in usecase.CreateQuoteInput) (domain.Quote, error) {
 	f.input = &in
 	return domain.Quote{
-		ID: 22345, ProductID: in.ProductID, OfferID: in.OfferID, Category: in.Category,
+		ID: 22345, Status: domain.QuoteStatusPending, ProductID: in.ProductID, OfferID: in.OfferID, Category: in.Category,
 		TotalMonthlyPremiumAmount: in.TotalMonthlyPremiumAmount, TotalCoverageAmount: in.TotalCoverageAmount,
 		Coverages: in.Coverages, Assistances: in.Assistances, Customer: in.Customer,
 		CreatedAt: createdAt, UpdatedAt: createdAt,

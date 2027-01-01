@@ -16,6 +16,8 @@ type Config struct {
 	CatalogTimeout time.Duration
 	CacheTTL       time.Duration
 	CacheTimeout   time.Duration
+	KafkaBrokers   string // endereços separados por vírgula
+	OutboxInterval time.Duration
 }
 
 // Load devolve todos os problemas encontrados de uma vez, para que a configuração
@@ -50,6 +52,8 @@ func Load() (Config, error) {
 		CatalogTimeout: duration("CATALOG_TIMEOUT", 2*time.Second),
 		CacheTTL:       duration("CACHE_TTL", 5*time.Minute),
 		CacheTimeout:   duration("CACHE_TIMEOUT", 100*time.Millisecond),
+		KafkaBrokers:   required("KAFKA_BROKERS"),
+		OutboxInterval: duration("OUTBOX_INTERVAL", time.Second),
 	}
 	if address := os.Getenv("HTTP_ADDRESS"); address != "" {
 		config.HTTPAddress = address

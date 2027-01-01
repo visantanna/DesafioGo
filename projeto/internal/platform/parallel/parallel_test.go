@@ -37,7 +37,7 @@ func TestRunCancelsOtherTasksOnFailure(t *testing.T) {
 func TestRunTurnsPanicIntoError(t *testing.T) {
 	err := Run(t.Context(), func(context.Context) error { panic("bug simulado") })
 
-	if err == nil || !strings.Contains(err.Error(), "bug simulado") || !strings.Contains(err.Error(), "parallel_test.go") {
+	if !errors.Is(err, ErrPanic) || !strings.Contains(err.Error(), "bug simulado") || !strings.Contains(err.Error(), "parallel_test.go") {
 		t.Errorf("erro = %v, esperado o motivo do panic e onde ele ocorreu", err)
 	}
 }

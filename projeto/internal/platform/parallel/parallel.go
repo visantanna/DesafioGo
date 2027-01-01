@@ -3,11 +3,15 @@ package parallel
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"runtime/debug"
 
 	"golang.org/x/sync/errgroup"
 )
+
+// ErrPanic identifica o erro devolvido quando uma tarefa entra em panic.
+var ErrPanic = errors.New("panic in parallel task")
 
 // Task é uma tarefa que deve parar quando o contexto for cancelado.
 type Task func(ctx context.Context) error
@@ -23,7 +27,7 @@ func Run(ctx context.Context, tasks ...Task) error {
 		group.Go(func() (err error) {
 			defer func() {
 				if cause := recover(); cause != nil {
-					err = fmt.Errorf("panic in parallel task: %v\n%s", cause, debug.Stack())
+					err = fmt.Errorf("%w: %v\n%s", ErrPanic, cause, debug.Stack())
 				}
 			}()
 			return task(ctx)

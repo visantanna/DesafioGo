@@ -8,9 +8,19 @@ import (
 	"github.com/shopspring/decimal"
 )
 
+// QuoteStatus acompanha a emissão da apólice. É de uso interno: não faz parte da
+// resposta da API nem das mensagens.
+type QuoteStatus string
+
+const (
+	QuoteStatusPending   QuoteStatus = "Pendente" // aguarda a apólice
+	QuoteStatusCompleted QuoteStatus = "Efetuado" // apólice vinculada
+)
+
 type Quote struct {
 	ID                        int64
 	InsurancePolicyID         *int64 // nil até a apólice ser emitida
+	Status                    QuoteStatus
 	ProductID                 uuid.UUID
 	OfferID                   uuid.UUID
 	Category                  string

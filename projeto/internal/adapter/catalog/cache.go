@@ -31,11 +31,12 @@ type CacheConfig struct {
 // CachedFinder guarda no Redis os itens encontrados por outro Finder. Uma falha do
 // Redis não falha a consulta: ela segue para o Finder original.
 type CachedFinder struct {
-	next    Finder
-	redis   *redis.Client
-	config  CacheConfig
-	lookups metric.Int64Counter
-	logger  *slog.Logger
+	next     Finder
+	redis    *redis.Client
+	config   CacheConfig
+	lookups  metric.Int64Counter
+	duration metric.Float64Histogram
+	logger   *slog.Logger
 }
 
 // NewRedisClient cria um cliente que desiste rápido: sem novas tentativas e
@@ -54,7 +55,20 @@ func NewCachedFinder(next Finder, client *redis.Client, config CacheConfig, mete
 	if err != nil {
 		return nil, fmt.Errorf("create cache lookups counter: %w", err)
 	}
-	return &CachedFinder{next: next, redis: client, config: config, lookups: lookups, logger: logger}, nil
+	// Mesmo nome e faixas da métrica do PostgreSQL, definidos pela convenção do
+	// OpenTelemetry para bancos de dados. O atributo db.system.name os separa.
+	duration, err := meter.Float64Histogram("db.client.operation.duration",
+		metric.WithUnit("s"),
+		metric.WithDescription("Duration of database client operations."),
+		metric.WithExplicitBucketBoundaries(0.001, 0.005, 0.01, 0.05, 0.1, 0.5, 1, 5, 10),
+	)
+	if err != nil {
+		return nil, fmt.Errorf("create cache duration histogram: %w", err)
+	}
+	return &CachedFinder{
+		next: next, redis: client, config: config,
+		lookups: lookups, duration: duration, logger: logger,
+	}, nil
 }
 
 func (f *CachedFinder) FindProduct(ctx context.Context, id uuid.UUID) (*domain.Product, error) {
@@ -112,7 +126,9 @@ func (f *CachedFinder) lookup(ctx context.Context, item string, id uuid.UUID, ds
 	redisCtx, cancel := context.WithTimeout(ctx, f.config.Timeout)
 	defer cancel()
 
+	start := time.Now()
 	data, err := f.redis.Get(redisCtx, cacheKey(item, id)).Bytes()
+	f.recordDuration(ctx, "GET", start)
 	switch {
 	case errors.Is(err, redis.Nil):
 		return miss
@@ -133,11 +149,20 @@ func (f *CachedFinder) write(ctx context.Context, item string, id uuid.UUID, val
 	if err == nil {
 		redisCtx, cancel := context.WithTimeout(ctx, f.config.Timeout)
 		defer cancel()
+		start := time.Now()
 		err = f.redis.Set(redisCtx, cacheKey(item, id), data, f.config.TTL).Err()
+		f.recordDuration(ctx, "SET", start)
 	}
 	if err != nil {
 		f.logger.WarnContext(ctx, "catalog cache write failed", "item", item, "error", err)
 	}
+}
+
+func (f *CachedFinder) recordDuration(ctx context.Context, operation string, start time.Time) {
+	f.duration.Record(ctx, time.Since(start).Seconds(), metric.WithAttributes(
+		attribute.String("db.system.name", "redis"),
+		attribute.String("db.operation.name", operation),
+	))
 }
 
 // cacheKey inclui a versão do formato: mudá-la descarta os valores antigos em um deploy.

@@ -4,10 +4,15 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"testing"
 	"time"
 
 	"github.com/google/uuid"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
+	"go.opentelemetry.io/otel/sdk/metric/metricdata"
 
 	"insurance-quote-service/internal/domain"
 )
@@ -57,5 +62,35 @@ func TestClientReportsConnectionFailure(t *testing.T) {
 
 	if _, err := NewClient(server.URL, time.Second).FindProduct(t.Context(), anyID); !errors.Is(err, domain.ErrCatalogUnavailable) {
 		t.Errorf("erro = %v, esperado %v", err, domain.ErrCatalogUnavailable)
+	}
+}
+
+func TestClientMeasuresDurationByItem(t *testing.T) {
+	reader := sdkmetric.NewManualReader()
+	previous := otel.GetMeterProvider()
+	otel.SetMeterProvider(sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader)))
+	t.Cleanup(func() { otel.SetMeterProvider(previous) })
+
+	server := httptest.NewServer(http.NotFoundHandler())
+	defer server.Close()
+	client := NewClient(server.URL, time.Second)
+	if _, err := client.FindProduct(t.Context(), anyID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := client.FindOffer(t.Context(), anyID); err != nil {
+		t.Fatal(err)
+	}
+
+	var data metricdata.ResourceMetrics
+	if err := reader.Collect(t.Context(), &data); err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]uint64{}
+	for _, point := range findMetric[metricdata.Histogram[float64]](t, data, "http.client.request.duration").DataPoints {
+		item, _ := point.Attributes.Value(attribute.Key("catalog.item"))
+		got[item.AsString()] = point.Count
+	}
+	if want := (map[string]uint64{"product": 1, "offer": 1}); !reflect.DeepEqual(got, want) {
+		t.Errorf("durações = %v, esperado %v", got, want)
 	}
 }

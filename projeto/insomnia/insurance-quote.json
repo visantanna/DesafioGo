@@ -1,0 +1,741 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-12-31T00:00:00.000Z",
+  "__export_source": "insurance-quote-service",
+  "resources": [
+    {
+      "_id": "wrk_quotes",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "Cotação de seguros",
+      "description": "Requisições de demonstração da API. O número entre parênteses é o status HTTP esperado.",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_quotes",
+      "_type": "environment",
+      "parentId": "wrk_quotes",
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://localhost:8080",
+        "quote_id": 1,
+        "kafka_ui_url": "http://localhost:8082",
+        "policy_id": 756969
+      }
+    },
+    {
+      "_id": "fld_quotes1",
+      "_type": "request_group",
+      "parentId": "wrk_quotes",
+      "name": "POST - Cotação válida",
+      "environment": {},
+      "metaSortKey": 1
+    },
+    {
+      "_id": "req_quotes01",
+      "_type": "request",
+      "parentId": "fld_quotes1",
+      "name": "Cotação válida (201)",
+      "description": "Grava a cotação e a publica em insurance-quote-received. O ID devolvido é guardado na variável quote_id, usada pelos GETs.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/v1/quotes",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"product_id\": \"1b2da7cc-b367-4196-8a78-9cfeec21f587\",\n  \"offer_id\": \"adc56d77-348c-4bf0-908f-22d402ee715c\",\n  \"category\": \"HOME\",\n  \"total_monthly_premium_amount\": 75.25,\n  \"total_coverage_amount\": 825000.00,\n  \"coverages\": {\n    \"Incêndio\": 250000.00,\n    \"Desastres naturais\": 500000.00,\n    \"Responsabiliadade civil\": 75000.00\n  },\n  \"assistances\": [\"Encanador\", \"Eletricista\", \"Chaveiro 24h\"],\n  \"customer\": {\n    \"document_number\": \"36205578900\",\n    \"name\": \"John Wick\",\n    \"type\": \"NATURAL\",\n    \"gender\": \"MALE\",\n    \"date_of_birth\": \"1973-05-02\",\n    \"email\": \"johnwick@gmail.com\",\n    \"phone_number\": 11950503030\n  }\n}"
+      },
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 1,
+      "afterResponseScript": "insomnia.baseEnvironment.set('quote_id', insomnia.response.json().id);"
+    },
+    {
+      "_id": "req_quotes02",
+      "_type": "request",
+      "parentId": "fld_quotes1",
+      "name": "Limites máximos são aceitos (201)",
+      "description": "Prêmio e coberturas exatamente no máximo da oferta.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/v1/quotes",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"product_id\": \"1b2da7cc-b367-4196-8a78-9cfeec21f587\",\n  \"offer_id\": \"adc56d77-348c-4bf0-908f-22d402ee715c\",\n  \"category\": \"HOME\",\n  \"total_monthly_premium_amount\": 100.74,\n  \"total_coverage_amount\": 1180000.00,\n  \"coverages\": {\n    \"Incêndio\": 500000.00,\n    \"Desastres naturais\": 600000.00,\n    \"Responsabiliadade civil\": 80000.00\n  },\n  \"assistances\": [\"Encanador\", \"Eletricista\", \"Chaveiro 24h\"],\n  \"customer\": {\n    \"document_number\": \"36205578900\",\n    \"name\": \"John Wick\",\n    \"type\": \"NATURAL\",\n    \"gender\": \"MALE\",\n    \"date_of_birth\": \"1973-05-02\",\n    \"email\": \"johnwick@gmail.com\",\n    \"phone_number\": 11950503030\n  }\n}"
+      },
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 2
+    },
+    {
+      "_id": "req_quotes03",
+      "_type": "request",
+      "parentId": "fld_quotes1",
+      "name": "Prêmio mínimo é aceito (201)",
+      "description": "O prêmio mínimo da oferta é 50.00.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/v1/quotes",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"product_id\": \"1b2da7cc-b367-4196-8a78-9cfeec21f587\",\n  \"offer_id\": \"adc56d77-348c-4bf0-908f-22d402ee715c\",\n  \"category\": \"HOME\",\n  \"total_monthly_premium_amount\": 50.00,\n  \"total_coverage_amount\": 825000.00,\n  \"coverages\": {\n    \"Incêndio\": 250000.00,\n    \"Desastres naturais\": 500000.00,\n    \"Responsabiliadade civil\": 75000.00\n  },\n  \"assistances\": [\"Encanador\", \"Eletricista\", \"Chaveiro 24h\"],\n  \"customer\": {\n    \"document_number\": \"36205578900\",\n    \"name\": \"John Wick\",\n    \"type\": \"NATURAL\",\n    \"gender\": \"MALE\",\n    \"date_of_birth\": \"1973-05-02\",\n    \"email\": \"johnwick@gmail.com\",\n    \"phone_number\": 11950503030\n  }\n}"
+      },
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 3
+    },
+    {
+      "_id": "fld_quotes2",
+      "_type": "request_group",
+      "parentId": "wrk_quotes",
+      "name": "POST - Regras de negócio (422)",
+      "environment": {},
+      "metaSortKey": 2
+    },
+    {
+      "_id": "req_quotes04",
+      "_type": "request",
+      "parentId": "fld_quotes2",
+      "name": "Produto deve existir (422)",
+      "description": "product_id: produto não encontrado",
+      "method": "POST",
+      "url": "{{ _.base_url }}/v1/quotes",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"product_id\": \"9b2da7cc-b367-4196-8a78-9cfeec21f587\",\n  \"offer_id\": \"fdc56d77-348c-4bf0-908f-22d402ee715c\",\n  \"category\": \"HOME\",\n  \"total_monthly_premium_amount\": 75.25,\n  \"total_coverage_amount\": 825000.00,\n  \"coverages\": {\n    \"Incêndio\": 250000.00,\n    \"Desastres naturais\": 500000.00,\n    \"Responsabiliadade civil\": 75000.00\n  },\n  \"assistances\": [\"Encanador\", \"Eletricista\", \"Chaveiro 24h\"],\n  \"customer\": {\n    \"document_number\": \"36205578900\",\n    \"name\": \"John Wick\",\n    \"type\": \"NATURAL\",\n    \"gender\": \"MALE\",\n    \"date_of_birth\": \"1973-05-02\",\n    \"email\": \"johnwick@gmail.com\",\n    \"phone_number\": 11950503030\n  }\n}"
+      },
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 4
+    },
+    {
+      "_id": "req_quotes05",
+      "_type": "request",
+      "parentId": "fld_quotes2",
+      "name": "Produto deve estar ativo (422)",
+      "description": "product_id: produto inativo",
+      "method": "POST",
+      "url": "{{ _.base_url }}/v1/quotes",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"product_id\": \"2b2da7cc-b367-4196-8a78-9cfeec21f587\",\n  \"offer_id\": \"ddc56d77-348c-4bf0-908f-22d402ee715c\",\n  \"category\": \"HOME\",\n  \"total_monthly_premium_amount\": 75.25,\n  \"total_coverage_amount\": 825000.00,\n  \"coverages\": {\n    \"Incêndio\": 250000.00,\n    \"Desastres naturais\": 500000.00,\n    \"Responsabiliadade civil\": 75000.00\n  },\n  \"assistances\": [\"Encanador\", \"Eletricista\", \"Chaveiro 24h\"],\n  \"customer\": {\n    \"document_number\": \"36205578900\",\n    \"name\": \"John Wick\",\n    \"type\": \"NATURAL\",\n    \"gender\": \"MALE\",\n    \"date_of_birth\": \"1973-05-02\",\n    \"email\": \"johnwick@gmail.com\",\n    \"phone_number\": 11950503030\n  }\n}"
+      },
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 5
+    },
+    {
+      "_id": "req_quotes06",
+      "_type": "request",
+      "parentId": "fld_quotes2",
+      "name": "Oferta deve existir (422)",
+      "description": "offer_id: oferta não encontrada",
+      "method": "POST",
+      "url": "{{ _.base_url }}/v1/quotes",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"product_id\": \"1b2da7cc-b367-4196-8a78-9cfeec21f587\",\n  \"offer_id\": \"0dc56d77-348c-4bf0-908f-22d402ee715c\",\n  \"category\": \"HOME\",\n  \"total_monthly_premium_amount\": 75.25,\n  \"total_coverage_amount\": 825000.00,\n  \"coverages\": {\n    \"Incêndio\": 250000.00,\n    \"Desastres naturais\": 500000.00,\n    \"Responsabiliadade civil\": 75000.00\n  },\n  \"assistances\": [\"Encanador\", \"Eletricista\", \"Chaveiro 24h\"],\n  \"customer\": {\n    \"document_number\": \"36205578900\",\n    \"name\": \"John Wick\",\n    \"type\": \"NATURAL\",\n    \"gender\": \"MALE\",\n    \"date_of_birth\": \"1973-05-02\",\n    \"email\": \"johnwick@gmail.com\",\n    \"phone_number\": 11950503030\n  }\n}"
+      },
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 6
+    },
+    {
+      "_id": "req_quotes07",
+      "_type": "request",
+      "parentId": "fld_quotes2",
+      "name": "Oferta deve estar ativa (422)",
+      "description": "offer_id: oferta inativa",
+      "method": "POST",
+      "url": "{{ _.base_url }}/v1/quotes",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"product_id\": \"1b2da7cc-b367-4196-8a78-9cfeec21f587\",\n  \"offer_id\": \"bdc56d77-348c-4bf0-908f-22d402ee715c\",\n  \"category\": \"HOME\",\n  \"total_monthly_premium_amount\": 75.25,\n  \"total_coverage_amount\": 825000.00,\n  \"coverages\": {\n    \"Incêndio\": 250000.00,\n    \"Desastres naturais\": 500000.00,\n    \"Responsabiliadade civil\": 75000.00\n  },\n  \"assistances\": [\"Encanador\", \"Eletricista\", \"Chaveiro 24h\"],\n  \"customer\": {\n    \"document_number\": \"36205578900\",\n    \"name\": \"John Wick\",\n    \"type\": \"NATURAL\",\n    \"gender\": \"MALE\",\n    \"date_of_birth\": \"1973-05-02\",\n    \"email\": \"johnwick@gmail.com\",\n    \"phone_number\": 11950503030\n  }\n}"
+      },
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 7
+    },
+    {
+      "_id": "req_quotes08",
+      "_type": "request",
+      "parentId": "fld_quotes2",
+      "name": "Oferta deve pertencer ao produto (422)",
+      "description": "offer_id: oferta não pertence ao produto informado",
+      "method": "POST",
+      "url": "{{ _.base_url }}/v1/quotes",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"product_id\": \"1b2da7cc-b367-4196-8a78-9cfeec21f587\",\n  \"offer_id\": \"edc56d77-348c-4bf0-908f-22d402ee715c\",\n  \"category\": \"HOME\",\n  \"total_monthly_premium_amount\": 75.25,\n  \"total_coverage_amount\": 825000.00,\n  \"coverages\": {\n    \"Incêndio\": 250000.00,\n    \"Desastres naturais\": 500000.00,\n    \"Responsabiliadade civil\": 75000.00\n  },\n  \"assistances\": [\"Encanador\", \"Eletricista\", \"Chaveiro 24h\"],\n  \"customer\": {\n    \"document_number\": \"36205578900\",\n    \"name\": \"John Wick\",\n    \"type\": \"NATURAL\",\n    \"gender\": \"MALE\",\n    \"date_of_birth\": \"1973-05-02\",\n    \"email\": \"johnwick@gmail.com\",\n    \"phone_number\": 11950503030\n  }\n}"
+      },
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 8
+    },
+    {
+      "_id": "req_quotes09",
+      "_type": "request",
+      "parentId": "fld_quotes2",
+      "name": "Cobertura deve constar na oferta (422)",
+      "description": "coverages.Alagamento: cobertura não disponível na oferta",
+      "method": "POST",
+      "url": "{{ _.base_url }}/v1/quotes",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"product_id\": \"1b2da7cc-b367-4196-8a78-9cfeec21f587\",\n  \"offer_id\": \"adc56d77-348c-4bf0-908f-22d402ee715c\",\n  \"category\": \"HOME\",\n  \"total_monthly_premium_amount\": 75.25,\n  \"total_coverage_amount\": 825000.00,\n  \"coverages\": {\n    \"Alagamento\": 250000.00,\n    \"Desastres naturais\": 500000.00,\n    \"Responsabiliadade civil\": 75000.00\n  },\n  \"assistances\": [\"Encanador\", \"Eletricista\", \"Chaveiro 24h\"],\n  \"customer\": {\n    \"document_number\": \"36205578900\",\n    \"name\": \"John Wick\",\n    \"type\": \"NATURAL\",\n    \"gender\": \"MALE\",\n    \"date_of_birth\": \"1973-05-02\",\n    \"email\": \"johnwick@gmail.com\",\n    \"phone_number\": 11950503030\n  }\n}"
+      },
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 9
+    },
+    {
+      "_id": "req_quotes10",
+      "_type": "request",
+      "parentId": "fld_quotes2",
+      "name": "Cobertura deve respeitar o valor máximo (422)",
+      "description": "coverages.Incêndio: valor acima do máximo de 500000.00",
+      "method": "POST",
+      "url": "{{ _.base_url }}/v1/quotes",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"product_id\": \"1b2da7cc-b367-4196-8a78-9cfeec21f587\",\n  \"offer_id\": \"adc56d77-348c-4bf0-908f-22d402ee715c\",\n  \"category\": \"HOME\",\n  \"total_monthly_premium_amount\": 75.25,\n  \"total_coverage_amount\": 1075000.01,\n  \"coverages\": {\n    \"Incêndio\": 500000.01,\n    \"Desastres naturais\": 500000.00,\n    \"Responsabiliadade civil\": 75000.00\n  },\n  \"assistances\": [\"Encanador\", \"Eletricista\", \"Chaveiro 24h\"],\n  \"customer\": {\n    \"document_number\": \"36205578900\",\n    \"name\": \"John Wick\",\n    \"type\": \"NATURAL\",\n    \"gender\": \"MALE\",\n    \"date_of_birth\": \"1973-05-02\",\n    \"email\": \"johnwick@gmail.com\",\n    \"phone_number\": 11950503030\n  }\n}"
+      },
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 10
+    },
+    {
+      "_id": "req_quotes11",
+      "_type": "request",
+      "parentId": "fld_quotes2",
+      "name": "Assistência deve constar na oferta (422)",
+      "description": "assistances: assistência \"Guincho\" não disponível na oferta",
+      "method": "POST",
+      "url": "{{ _.base_url }}/v1/quotes",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"product_id\": \"1b2da7cc-b367-4196-8a78-9cfeec21f587\",\n  \"offer_id\": \"adc56d77-348c-4bf0-908f-22d402ee715c\",\n  \"category\": \"HOME\",\n  \"total_monthly_premium_amount\": 75.25,\n  \"total_coverage_amount\": 825000.00,\n  \"coverages\": {\n    \"Incêndio\": 250000.00,\n    \"Desastres naturais\": 500000.00,\n    \"Responsabiliadade civil\": 75000.00\n  },\n  \"assistances\": [\"Encanador\", \"Eletricista\", \"Guincho\"],\n  \"customer\": {\n    \"document_number\": \"36205578900\",\n    \"name\": \"John Wick\",\n    \"type\": \"NATURAL\",\n    \"gender\": \"MALE\",\n    \"date_of_birth\": \"1973-05-02\",\n    \"email\": \"johnwick@gmail.com\",\n    \"phone_number\": 11950503030\n  }\n}"
+      },
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 11
+    },
+    {
+      "_id": "req_quotes12",
+      "_type": "request",
+      "parentId": "fld_quotes2",
+      "name": "Prêmio abaixo do mínimo (422)",
+      "description": "total_monthly_premium_amount: valor deve estar entre 50.00 e 100.74",
+      "method": "POST",
+      "url": "{{ _.base_url }}/v1/quotes",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"product_id\": \"1b2da7cc-b367-4196-8a78-9cfeec21f587\",\n  \"offer_id\": \"adc56d77-348c-4bf0-908f-22d402ee715c\",\n  \"category\": \"HOME\",\n  \"total_monthly_premium_amount\": 49.99,\n  \"total_coverage_amount\": 825000.00,\n  \"coverages\": {\n    \"Incêndio\": 250000.00,\n    \"Desastres naturais\": 500000.00,\n    \"Responsabiliadade civil\": 75000.00\n  },\n  \"assistances\": [\"Encanador\", \"Eletricista\", \"Chaveiro 24h\"],\n  \"customer\": {\n    \"document_number\": \"36205578900\",\n    \"name\": \"John Wick\",\n    \"type\": \"NATURAL\",\n    \"gender\": \"MALE\",\n    \"date_of_birth\": \"1973-05-02\",\n    \"email\": \"johnwick@gmail.com\",\n    \"phone_number\": 11950503030\n  }\n}"
+      },
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 12
+    },
+    {
+      "_id": "req_quotes13",
+      "_type": "request",
+      "parentId": "fld_quotes2",
+      "name": "Prêmio acima do máximo (422)",
+      "description": "total_monthly_premium_amount: valor deve estar entre 50.00 e 100.74",
+      "method": "POST",
+      "url": "{{ _.base_url }}/v1/quotes",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"product_id\": \"1b2da7cc-b367-4196-8a78-9cfeec21f587\",\n  \"offer_id\": \"adc56d77-348c-4bf0-908f-22d402ee715c\",\n  \"category\": \"HOME\",\n  \"total_monthly_premium_amount\": 100.75,\n  \"total_coverage_amount\": 825000.00,\n  \"coverages\": {\n    \"Incêndio\": 250000.00,\n    \"Desastres naturais\": 500000.00,\n    \"Responsabiliadade civil\": 75000.00\n  },\n  \"assistances\": [\"Encanador\", \"Eletricista\", \"Chaveiro 24h\"],\n  \"customer\": {\n    \"document_number\": \"36205578900\",\n    \"name\": \"John Wick\",\n    \"type\": \"NATURAL\",\n    \"gender\": \"MALE\",\n    \"date_of_birth\": \"1973-05-02\",\n    \"email\": \"johnwick@gmail.com\",\n    \"phone_number\": 11950503030\n  }\n}"
+      },
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 13
+    },
+    {
+      "_id": "req_quotes14",
+      "_type": "request",
+      "parentId": "fld_quotes2",
+      "name": "Total deve ser a soma das coberturas (422)",
+      "description": "total_coverage_amount: valor difere da soma das coberturas, que é 825000.00",
+      "method": "POST",
+      "url": "{{ _.base_url }}/v1/quotes",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"product_id\": \"1b2da7cc-b367-4196-8a78-9cfeec21f587\",\n  \"offer_id\": \"adc56d77-348c-4bf0-908f-22d402ee715c\",\n  \"category\": \"HOME\",\n  \"total_monthly_premium_amount\": 75.25,\n  \"total_coverage_amount\": 825000.01,\n  \"coverages\": {\n    \"Incêndio\": 250000.00,\n    \"Desastres naturais\": 500000.00,\n    \"Responsabiliadade civil\": 75000.00\n  },\n  \"assistances\": [\"Encanador\", \"Eletricista\", \"Chaveiro 24h\"],\n  \"customer\": {\n    \"document_number\": \"36205578900\",\n    \"name\": \"John Wick\",\n    \"type\": \"NATURAL\",\n    \"gender\": \"MALE\",\n    \"date_of_birth\": \"1973-05-02\",\n    \"email\": \"johnwick@gmail.com\",\n    \"phone_number\": 11950503030\n  }\n}"
+      },
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 14
+    },
+    {
+      "_id": "req_quotes15",
+      "_type": "request",
+      "parentId": "fld_quotes2",
+      "name": "Várias regras violadas de uma vez (422)",
+      "description": "Devolve as quatro violações juntas: cobertura, assistência, prêmio e total.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/v1/quotes",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"product_id\": \"1b2da7cc-b367-4196-8a78-9cfeec21f587\",\n  \"offer_id\": \"adc56d77-348c-4bf0-908f-22d402ee715c\",\n  \"category\": \"HOME\",\n  \"total_monthly_premium_amount\": 10.00,\n  \"total_coverage_amount\": 1.00,\n  \"coverages\": {\n    \"Alagamento\": 250000.00,\n    \"Desastres naturais\": 500000.00,\n    \"Responsabiliadade civil\": 75000.00\n  },\n  \"assistances\": [\"Encanador\", \"Eletricista\", \"Guincho\"],\n  \"customer\": {\n    \"document_number\": \"36205578900\",\n    \"name\": \"John Wick\",\n    \"type\": \"NATURAL\",\n    \"gender\": \"MALE\",\n    \"date_of_birth\": \"1973-05-02\",\n    \"email\": \"johnwick@gmail.com\",\n    \"phone_number\": 11950503030\n  }\n}"
+      },
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 15
+    },
+    {
+      "_id": "fld_quotes3",
+      "_type": "request_group",
+      "parentId": "wrk_quotes",
+      "name": "POST - Formato da requisição (400)",
+      "environment": {},
+      "metaSortKey": 3
+    },
+    {
+      "_id": "req_quotes16",
+      "_type": "request",
+      "parentId": "fld_quotes3",
+      "name": "JSON deve ser válido (400)",
+      "description": "MALFORMED_JSON",
+      "method": "POST",
+      "url": "{{ _.base_url }}/v1/quotes",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{ \"product_id\": "
+      },
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 16
+    },
+    {
+      "_id": "req_quotes17",
+      "_type": "request",
+      "parentId": "fld_quotes3",
+      "name": "Campos são obrigatórios (400)",
+      "description": "Lista todos os campos ausentes de uma vez.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/v1/quotes",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{}"
+      },
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 17
+    },
+    {
+      "_id": "req_quotes18",
+      "_type": "request",
+      "parentId": "fld_quotes3",
+      "name": "IDs devem ser UUID (400)",
+      "description": "product_id: deve ser um UUID válido",
+      "method": "POST",
+      "url": "{{ _.base_url }}/v1/quotes",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"product_id\": \"123\",\n  \"offer_id\": \"adc56d77-348c-4bf0-908f-22d402ee715c\",\n  \"category\": \"HOME\",\n  \"total_monthly_premium_amount\": 75.25,\n  \"total_coverage_amount\": 825000.00,\n  \"coverages\": {\n    \"Incêndio\": 250000.00,\n    \"Desastres naturais\": 500000.00,\n    \"Responsabiliadade civil\": 75000.00\n  },\n  \"assistances\": [\"Encanador\", \"Eletricista\", \"Chaveiro 24h\"],\n  \"customer\": {\n    \"document_number\": \"36205578900\",\n    \"name\": \"John Wick\",\n    \"type\": \"NATURAL\",\n    \"gender\": \"MALE\",\n    \"date_of_birth\": \"1973-05-02\",\n    \"email\": \"johnwick@gmail.com\",\n    \"phone_number\": 11950503030\n  }\n}"
+      },
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 18
+    },
+    {
+      "_id": "req_quotes19",
+      "_type": "request",
+      "parentId": "fld_quotes3",
+      "name": "Tipo do campo deve ser o esperado (400)",
+      "description": "category: tipo de dado inválido",
+      "method": "POST",
+      "url": "{{ _.base_url }}/v1/quotes",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"product_id\": \"1b2da7cc-b367-4196-8a78-9cfeec21f587\",\n  \"offer_id\": \"adc56d77-348c-4bf0-908f-22d402ee715c\",\n  \"category\": 10,\n  \"total_monthly_premium_amount\": 75.25,\n  \"total_coverage_amount\": 825000.00,\n  \"coverages\": {\n    \"Incêndio\": 250000.00,\n    \"Desastres naturais\": 500000.00,\n    \"Responsabiliadade civil\": 75000.00\n  },\n  \"assistances\": [\"Encanador\", \"Eletricista\", \"Chaveiro 24h\"],\n  \"customer\": {\n    \"document_number\": \"36205578900\",\n    \"name\": \"John Wick\",\n    \"type\": \"NATURAL\",\n    \"gender\": \"MALE\",\n    \"date_of_birth\": \"1973-05-02\",\n    \"email\": \"johnwick@gmail.com\",\n    \"phone_number\": 11950503030\n  }\n}"
+      },
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 19
+    },
+    {
+      "_id": "req_quotes20",
+      "_type": "request",
+      "parentId": "fld_quotes3",
+      "name": "Valor não pode ser negativo (400)",
+      "description": "total_monthly_premium_amount: deve ser um valor não negativo com até duas casas decimais",
+      "method": "POST",
+      "url": "{{ _.base_url }}/v1/quotes",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"product_id\": \"1b2da7cc-b367-4196-8a78-9cfeec21f587\",\n  \"offer_id\": \"adc56d77-348c-4bf0-908f-22d402ee715c\",\n  \"category\": \"HOME\",\n  \"total_monthly_premium_amount\": -75.25,\n  \"total_coverage_amount\": 825000.00,\n  \"coverages\": {\n    \"Incêndio\": 250000.00,\n    \"Desastres naturais\": 500000.00,\n    \"Responsabiliadade civil\": 75000.00\n  },\n  \"assistances\": [\"Encanador\", \"Eletricista\", \"Chaveiro 24h\"],\n  \"customer\": {\n    \"document_number\": \"36205578900\",\n    \"name\": \"John Wick\",\n    \"type\": \"NATURAL\",\n    \"gender\": \"MALE\",\n    \"date_of_birth\": \"1973-05-02\",\n    \"email\": \"johnwick@gmail.com\",\n    \"phone_number\": 11950503030\n  }\n}"
+      },
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 20
+    },
+    {
+      "_id": "req_quotes21",
+      "_type": "request",
+      "parentId": "fld_quotes3",
+      "name": "Valor deve ter até duas casas decimais (400)",
+      "description": "total_monthly_premium_amount: deve ser um valor não negativo com até duas casas decimais",
+      "method": "POST",
+      "url": "{{ _.base_url }}/v1/quotes",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"product_id\": \"1b2da7cc-b367-4196-8a78-9cfeec21f587\",\n  \"offer_id\": \"adc56d77-348c-4bf0-908f-22d402ee715c\",\n  \"category\": \"HOME\",\n  \"total_monthly_premium_amount\": 75.255,\n  \"total_coverage_amount\": 825000.00,\n  \"coverages\": {\n    \"Incêndio\": 250000.00,\n    \"Desastres naturais\": 500000.00,\n    \"Responsabiliadade civil\": 75000.00\n  },\n  \"assistances\": [\"Encanador\", \"Eletricista\", \"Chaveiro 24h\"],\n  \"customer\": {\n    \"document_number\": \"36205578900\",\n    \"name\": \"John Wick\",\n    \"type\": \"NATURAL\",\n    \"gender\": \"MALE\",\n    \"date_of_birth\": \"1973-05-02\",\n    \"email\": \"johnwick@gmail.com\",\n    \"phone_number\": 11950503030\n  }\n}"
+      },
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 21
+    },
+    {
+      "_id": "fld_quotes4",
+      "_type": "request_group",
+      "parentId": "wrk_quotes",
+      "name": "POST - Catálogo indisponível (503)",
+      "environment": {},
+      "metaSortKey": 4
+    },
+    {
+      "_id": "req_quotes22",
+      "_type": "request",
+      "parentId": "fld_quotes4",
+      "name": "Catálogo fora do ar (503)",
+      "description": "O mock responde 500 para este produto, e a API devolve CATALOG_UNAVAILABLE.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/v1/quotes",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"product_id\": \"5b2da7cc-b367-4196-8a78-9cfeec21f587\",\n  \"offer_id\": \"adc56d77-348c-4bf0-908f-22d402ee715c\",\n  \"category\": \"HOME\",\n  \"total_monthly_premium_amount\": 75.25,\n  \"total_coverage_amount\": 825000.00,\n  \"coverages\": {\n    \"Incêndio\": 250000.00,\n    \"Desastres naturais\": 500000.00,\n    \"Responsabiliadade civil\": 75000.00\n  },\n  \"assistances\": [\"Encanador\", \"Eletricista\", \"Chaveiro 24h\"],\n  \"customer\": {\n    \"document_number\": \"36205578900\",\n    \"name\": \"John Wick\",\n    \"type\": \"NATURAL\",\n    \"gender\": \"MALE\",\n    \"date_of_birth\": \"1973-05-02\",\n    \"email\": \"johnwick@gmail.com\",\n    \"phone_number\": 11950503030\n  }\n}"
+      },
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 22
+    },
+    {
+      "_id": "fld_quotes5",
+      "_type": "request_group",
+      "parentId": "wrk_quotes",
+      "name": "GET - Consulta",
+      "environment": {},
+      "metaSortKey": 5
+    },
+    {
+      "_id": "req_quotes23",
+      "_type": "request",
+      "parentId": "fld_quotes5",
+      "name": "Cotação existente (200)",
+      "description": "Usa o ID da última \"Cotação válida (201)\" enviada. O insurance_policy_id é nulo até a apólice ser emitida.",
+      "method": "GET",
+      "url": "{{ _.base_url }}/v1/quotes/{{ _.quote_id }}",
+      "headers": [],
+      "body": {},
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 23
+    },
+    {
+      "_id": "req_quotes24",
+      "_type": "request",
+      "parentId": "fld_quotes5",
+      "name": "Cotação deve existir (404)",
+      "description": "QUOTE_NOT_FOUND",
+      "method": "GET",
+      "url": "{{ _.base_url }}/v1/quotes/999999999",
+      "headers": [],
+      "body": {},
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 24
+    },
+    {
+      "_id": "req_quotes25",
+      "_type": "request",
+      "parentId": "fld_quotes5",
+      "name": "ID deve ser numérico (400)",
+      "description": "INVALID_ID",
+      "method": "GET",
+      "url": "{{ _.base_url }}/v1/quotes/abc",
+      "headers": [],
+      "body": {},
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 25
+    },
+    {
+      "_id": "req_quotes26",
+      "_type": "request",
+      "parentId": "fld_quotes5",
+      "name": "ID deve ser positivo (400)",
+      "description": "INVALID_ID",
+      "method": "GET",
+      "url": "{{ _.base_url }}/v1/quotes/0",
+      "headers": [],
+      "body": {},
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 26
+    },
+    {
+      "_id": "fld_quotes6",
+      "_type": "request_group",
+      "parentId": "wrk_quotes",
+      "name": "KAFKA - Evento insurance-policy-created",
+      "environment": {},
+      "metaSortKey": 6
+    },
+    {
+      "_id": "req_quotes27",
+      "_type": "request",
+      "parentId": "fld_quotes6",
+      "name": "1. Emitir apólice da última cotação",
+      "description": "Simula o serviço de apólices. Envie antes uma \"Cotação válida (201)\". A resposta 200 indica só que o Kafka recebeu o evento; veja o resultado na requisição 2.",
+      "method": "POST",
+      "url": "{{ _.kafka_ui_url }}/api/clusters/local/topics/insurance-policy-created/messages",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"partition\": 0,\n  \"keySerde\": \"String\",\n  \"valueSerde\": \"String\",\n  \"value\": \"{\\\"insurance_policy_id\\\": {{ _.policy_id }}, \\\"quote_id\\\": {{ _.quote_id }}, \\\"issued_at\\\": \\\"2024-05-22T21:05:02Z\\\"}\"\n}"
+      },
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 27
+    },
+    {
+      "_id": "req_quotes28",
+      "_type": "request",
+      "parentId": "fld_quotes6",
+      "name": "2. Consultar a apólice vinculada (200)",
+      "description": "O insurance_policy_id deixa de ser nulo.",
+      "method": "GET",
+      "url": "{{ _.base_url }}/v1/quotes/{{ _.quote_id }}",
+      "headers": [],
+      "body": {},
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 28
+    },
+    {
+      "_id": "req_quotes29",
+      "_type": "request",
+      "parentId": "fld_quotes6",
+      "name": "3. Mesma apólice repetida é ignorada",
+      "description": "Repita a consulta 2: nem a apólice nem o updated_at mudam.",
+      "method": "POST",
+      "url": "{{ _.kafka_ui_url }}/api/clusters/local/topics/insurance-policy-created/messages",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"partition\": 0,\n  \"keySerde\": \"String\",\n  \"valueSerde\": \"String\",\n  \"value\": \"{\\\"insurance_policy_id\\\": {{ _.policy_id }}, \\\"quote_id\\\": {{ _.quote_id }}, \\\"issued_at\\\": \\\"2024-05-22T21:05:02Z\\\"}\"\n}"
+      },
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 29
+    },
+    {
+      "_id": "req_quotes30",
+      "_type": "request",
+      "parentId": "fld_quotes6",
+      "name": "4. Outra apólice para a mesma cotação é descartada",
+      "description": "A resposta 200 indica só que o Kafka recebeu o evento. O consumidor o descarta e registra no log: quote already has another policy. Veja com: docker compose logs api",
+      "method": "POST",
+      "url": "{{ _.kafka_ui_url }}/api/clusters/local/topics/insurance-policy-created/messages",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"partition\": 0,\n  \"keySerde\": \"String\",\n  \"valueSerde\": \"String\",\n  \"value\": \"{\\\"insurance_policy_id\\\": 111111, \\\"quote_id\\\": {{ _.quote_id }}, \\\"issued_at\\\": \\\"2024-05-22T21:05:02Z\\\"}\"\n}"
+      },
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 30
+    },
+    {
+      "_id": "req_quotes31",
+      "_type": "request",
+      "parentId": "fld_quotes6",
+      "name": "5. Cotação inexistente é descartada",
+      "description": "A resposta 200 indica só que o Kafka recebeu o evento. O consumidor o descarta e registra no log: quote not found. Veja com: docker compose logs api",
+      "method": "POST",
+      "url": "{{ _.kafka_ui_url }}/api/clusters/local/topics/insurance-policy-created/messages",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"partition\": 0,\n  \"keySerde\": \"String\",\n  \"valueSerde\": \"String\",\n  \"value\": \"{\\\"insurance_policy_id\\\": 222222, \\\"quote_id\\\": 999999999, \\\"issued_at\\\": \\\"2024-05-22T21:05:02Z\\\"}\"\n}"
+      },
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 31
+    },
+    {
+      "_id": "req_quotes32",
+      "_type": "request",
+      "parentId": "fld_quotes6",
+      "name": "6. Evento inválido é descartado",
+      "description": "A resposta 200 indica só que o Kafka recebeu o evento. O consumidor o descarta e registra no log: decode policy created. Veja com: docker compose logs api",
+      "method": "POST",
+      "url": "{{ _.kafka_ui_url }}/api/clusters/local/topics/insurance-policy-created/messages",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"partition\": 0,\n  \"keySerde\": \"String\",\n  \"valueSerde\": \"String\",\n  \"value\": \"isto não é JSON\"\n}"
+      },
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 32
+    }
+  ]
+}

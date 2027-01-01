@@ -60,6 +60,34 @@ func newTestCache(t *testing.T, next Finder, client *redis.Client) (*CachedFinde
 	return cache, reader
 }
 
+func findMetric[T metricdata.Aggregation](t *testing.T, data metricdata.ResourceMetrics, name string) T {
+	t.Helper()
+	for _, scope := range data.ScopeMetrics {
+		for _, metric := range scope.Metrics {
+			if metric.Name == name {
+				return metric.Data.(T)
+			}
+		}
+	}
+	t.Fatalf("métrica %s não encontrada", name)
+	panic("inalcançável")
+}
+
+// redisCalls devolve quantas durações foram medidas em cada operação do Redis.
+func redisCalls(t *testing.T, reader *sdkmetric.ManualReader) map[string]uint64 {
+	t.Helper()
+	var data metricdata.ResourceMetrics
+	if err := reader.Collect(t.Context(), &data); err != nil {
+		t.Fatal(err)
+	}
+	counts := map[string]uint64{}
+	for _, point := range findMetric[metricdata.Histogram[float64]](t, data, "db.client.operation.duration").DataPoints {
+		operation, _ := point.Attributes.Value(attribute.Key("db.operation.name"))
+		counts[operation.AsString()] = point.Count
+	}
+	return counts
+}
+
 // lookups devolve as consultas contadas na métrica, por item e resultado.
 func lookups(t *testing.T, reader *sdkmetric.ManualReader) map[string]int64 {
 	t.Helper()
@@ -68,7 +96,7 @@ func lookups(t *testing.T, reader *sdkmetric.ManualReader) map[string]int64 {
 		t.Fatal(err)
 	}
 	counts := map[string]int64{}
-	for _, point := range data.ScopeMetrics[0].Metrics[0].Data.(metricdata.Sum[int64]).DataPoints {
+	for _, point := range findMetric[metricdata.Sum[int64]](t, data, "catalog.cache.lookups").DataPoints {
 		item, _ := point.Attributes.Value(attribute.Key("catalog.item"))
 		result, _ := point.Attributes.Value(attribute.Key("cache.result"))
 		counts[item.AsString()+" "+result.AsString()] = point.Value
@@ -111,6 +139,10 @@ func TestCacheFallsBackToCatalogWhenRedisFails(t *testing.T) {
 			}
 			if got, want := lookups(t, reader), (map[string]int64{"product error": 1, "offer error": 1}); !reflect.DeepEqual(got, want) {
 				t.Errorf("métrica = %v, esperado %v", got, want)
+			}
+			// As falhas também entram na duração: um Redis lento aparece no painel.
+			if got, want := redisCalls(t, reader), (map[string]uint64{"GET": 2}); !reflect.DeepEqual(got, want) {
+				t.Errorf("durações = %v, esperado %v", got, want)
 			}
 		})
 	}

@@ -4,6 +4,7 @@ import "errors"
 
 var (
 	ErrQuoteNotFound      = errors.New("quote not found")
+	ErrPolicyConflict     = errors.New("quote already has another policy")
 	ErrCatalogUnavailable = errors.New("catalog unavailable")
 )
 

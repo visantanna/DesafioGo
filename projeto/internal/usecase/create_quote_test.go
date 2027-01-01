@@ -146,7 +146,10 @@ func TestCreateSavesValidQuote(t *testing.T) {
 		t.Errorf("cotação devolvida = %+v", got)
 	}
 	if len(saver.saved) != 1 {
-		t.Errorf("gravações = %d, esperado 1", len(saver.saved))
+		t.Fatalf("gravações = %d, esperado 1", len(saver.saved))
+	}
+	if status := saver.saved[0].Status; status != domain.QuoteStatusPending {
+		t.Errorf("status = %q, esperado %q", status, domain.QuoteStatusPending)
 	}
 }
 

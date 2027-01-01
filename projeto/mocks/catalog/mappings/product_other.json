@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/catalog-service/products/3b2da7cc-b367-4196-8a78-9cfeec21f587"
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "id": "3b2da7cc-b367-4196-8a78-9cfeec21f587",
+      "name": "Seguro Residencial",
+      "created_at": "2021-07-01T00:00:00Z",
+      "active": true,
+      "offers": ["edc56d77-348c-4bf0-908f-22d402ee715c"]
+    }
+  }
+}

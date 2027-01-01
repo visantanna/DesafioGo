@@ -10,6 +10,7 @@ import (
 
 	"github.com/google/uuid"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
+	"go.opentelemetry.io/otel/attribute"
 
 	"insurance-quote-service/internal/domain"
 )
@@ -23,14 +24,14 @@ type Client struct {
 func NewClient(baseURL string, timeout time.Duration) *Client {
 	return &Client{baseURL: baseURL, httpClient: &http.Client{
 		Timeout:   timeout,
-		Transport: otelhttp.NewTransport(http.DefaultTransport), // leva o trace até o catálogo
+		Transport: otelhttp.NewTransport(http.DefaultTransport), // leva o trace até o catálogo e mede a duração
 	}}
 }
 
 // FindProduct devolve nil, sem erro, se o produto não existir.
 func (c *Client) FindProduct(ctx context.Context, id uuid.UUID) (*domain.Product, error) {
 	var body productJSON
-	found, err := c.get(ctx, "/products/"+id.String(), &body)
+	found, err := c.get(ctx, "product", "/products/"+id.String(), &body)
 	if err != nil || !found {
 		return nil, err
 	}
@@ -40,7 +41,7 @@ func (c *Client) FindProduct(ctx context.Context, id uuid.UUID) (*domain.Product
 // FindOffer devolve nil, sem erro, se a oferta não existir.
 func (c *Client) FindOffer(ctx context.Context, id uuid.UUID) (*domain.Offer, error) {
 	var body offerJSON
-	found, err := c.get(ctx, "/offers/"+id.String(), &body)
+	found, err := c.get(ctx, "offer", "/offers/"+id.String(), &body)
 	if err != nil || !found {
 		return nil, err
 	}
@@ -49,7 +50,13 @@ func (c *Client) FindOffer(ctx context.Context, id uuid.UUID) (*domain.Offer, er
 
 // get lê a resposta em dst e informa se o item existe. Qualquer outra falha, como
 // timeout, status inesperado ou JSON inválido, vira domain.ErrCatalogUnavailable.
-func (c *Client) get(ctx context.Context, path string, dst any) (found bool, err error) {
+func (c *Client) get(ctx context.Context, item, path string, dst any) (found bool, err error) {
+	// Separa produtos e ofertas em http.client.request.duration. O Labeler é novo porque
+	// o do contexto pertence à requisição recebida pela API.
+	labeler := &otelhttp.Labeler{}
+	labeler.Add(attribute.String("catalog.item", item))
+	ctx = otelhttp.ContextWithLabeler(ctx, labeler)
+
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.baseURL+path, nil)
 	if err != nil {
 		return false, fmt.Errorf("create catalog request: %w", err)
